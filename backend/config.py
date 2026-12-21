@@ -39,8 +39,23 @@ KB_LIMIAR = float(_ler("KB_LIMIAR", "0.80"))
 DATASET_DIR = (BASE_DIR / _ler("DATASET_DIR", "../dataset")).resolve()
 KB_INDEX_DIR = BASE_DIR / "kb_index"
 
+# Agente v2 (Aula 03): memoria = busca do v1 em kb_index/; qdrant = kb_qdrant.py
+KB_BACKEND = _ler("KB_BACKEND", "memoria").lower()
+KB_TOP_K = int(_ler("KB_TOP_K", "3"))
+QDRANT_PATH = (BASE_DIR / _ler("QDRANT_PATH", "qdrant_data")).resolve()  # modo local embutido
+QDRANT_URL = _ler("QDRANT_URL")  # opcional: servidor Qdrant (ex.: http://localhost:6333)
+QDRANT_COLECAO = _ler("QDRANT_COLECAO", "quantum_kb")
+DATASET_LAB3_DIR = (BASE_DIR / _ler("DATASET_LAB3_DIR", "../dataset_lab3")).resolve()
+
+# Agente v3 (Aula 04): KB_BACKEND=hibrido = BM25 + Qdrant (RRF) + reranker.
+# KB_CANDIDATOS é quantos trechos a busca híbrida entrega ao reranker; o agente fica com os KB_TOP_K melhores.
+KB_CANDIDATOS = int(_ler("KB_CANDIDATOS", "20"))
+
 if QUANTUM_API_MODE not in {"mock", "real"}:
     raise ValueError(f"QUANTUM_API_MODE inválido: {QUANTUM_API_MODE!r}. Use 'mock' ou 'real'.")
+
+if KB_BACKEND not in {"memoria", "qdrant", "hibrido"}:
+    raise ValueError(f"KB_BACKEND inválido: {KB_BACKEND!r}. Use 'memoria', 'qdrant' ou 'hibrido'.")
 
 if LLM_PROVIDER not in {"mock", "openai", "anthropic", "gemini"}:
     raise ValueError(
